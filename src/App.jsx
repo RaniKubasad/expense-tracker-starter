@@ -40,6 +40,12 @@ function App() {
     filteredTransactions = filteredTransactions.filter(t => t.category === filterCategory);
   }
 
+  const [editingId, setEditingId] = useState(null);
+  const [editDescription, setEditDescription] = useState("");
+  const [editAmount, setEditAmount] = useState("");
+  const [editType, setEditType] = useState("expense");
+  const [editCategory, setEditCategory] = useState("food");
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!description || !amount) return;
@@ -60,6 +66,32 @@ function App() {
     setCategory("food");
   };
 
+  const startEdit = (t) => {
+    setEditingId(t.id);
+    setEditDescription(t.description);
+    setEditAmount(String(t.amount));
+    setEditType(t.type);
+    setEditCategory(t.category);
+  };
+
+  const saveEdit = (id) => {
+    if (!editDescription || !editAmount) return;
+    setTransactions(transactions.map(t =>
+      t.id === id
+        ? { ...t, description: editDescription, amount: parseFloat(editAmount), type: editType, category: editCategory }
+        : t
+    ));
+    setEditingId(null);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+  };
+
+  const deleteTransaction = (id) => {
+    setTransactions(transactions.filter(t => t.id !== id));
+  };
+
 
   return (
     <div className="app">
@@ -69,15 +101,15 @@ function App() {
       <div className="summary">
         <div className="summary-card">
           <h3>Income</h3>
-          <p className="income-amount">${totalIncome}</p>
+          <p className="income-amount">₹{totalIncome.toLocaleString('en-IN')}</p>
         </div>
         <div className="summary-card">
           <h3>Expenses</h3>
-          <p className="expense-amount">${totalExpenses}</p>
+          <p className="expense-amount">₹{totalExpenses.toLocaleString('en-IN')}</p>
         </div>
         <div className="summary-card">
           <h3>Balance</h3>
-          <p className="balance-amount">${balance}</p>
+          <p className="balance-amount">₹{balance.toLocaleString('en-IN')}</p>
         </div>
       </div>
 
@@ -131,20 +163,50 @@ function App() {
               <th>Date</th>
               <th>Description</th>
               <th>Category</th>
+              <th>Type</th>
               <th>Amount</th>
-
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredTransactions.map(t => (
               <tr key={t.id}>
-                <td>{t.date}</td>
-                <td>{t.description}</td>
-                <td>{t.category}</td>
-                <td className={t.type === "income" ? "income-amount" : "expense-amount"}>
-                  {t.type === "income" ? "+" : "-"}${t.amount}
-                </td>
-
+                {editingId === t.id ? (
+                  <>
+                    <td>{t.date}</td>
+                    <td><input value={editDescription} onChange={(e) => setEditDescription(e.target.value)} /></td>
+                    <td>
+                      <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)}>
+                        {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                      </select>
+                    </td>
+                    <td>
+                      <select value={editType} onChange={(e) => setEditType(e.target.value)}>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                      </select>
+                    </td>
+                    <td><input type="number" value={editAmount} onChange={(e) => setEditAmount(e.target.value)} /></td>
+                    <td>
+                      <button className="save-btn" onClick={() => saveEdit(t.id)}>Save</button>
+                      <button className="cancel-btn" onClick={cancelEdit}>Cancel</button>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>{t.date}</td>
+                    <td>{t.description}</td>
+                    <td>{t.category}</td>
+                    <td>{t.type}</td>
+                    <td className={t.type === "income" ? "income-amount" : "expense-amount"}>
+                      {t.type === "income" ? "+" : "-"}₹{t.amount.toLocaleString('en-IN')}
+                    </td>
+                    <td>
+                      <button className="edit-btn" onClick={() => startEdit(t)}>Edit</button>
+                      <button className="delete-btn" onClick={() => deleteTransaction(t.id)}>Delete</button>
+                    </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>

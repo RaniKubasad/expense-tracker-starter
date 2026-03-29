@@ -138,11 +138,37 @@ th {
   text-transform: uppercase;
 }
 
-.delete-btn {
+.edit-btn, .delete-btn, .save-btn, .cancel-btn {
   padding: 4px 10px;
-  background: #eee;
   border: 1px solid #ccc;
   cursor: pointer;
   font-size: 12px;
+  margin-right: 4px;
+}
+
+.edit-btn {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.delete-btn {
+  background: #fce4ec;
+  color: #c62828;
+}
+
+.save-btn {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.cancel-btn {
+  background: #eee;
   color: #333;
+}
+
+td input, td select {
+  padding: 4px;
+  font-size: 13px;
+  width: 100%;
+  box-sizing: border-box;
 }
