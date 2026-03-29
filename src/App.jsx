@@ -196,8 +196,8 @@ function App() {
                   <>
                     <td>{t.date}</td>
                     <td>{t.description}</td>
-                    <td>{t.category}</td>
-                    <td>{t.type}</td>
+                    <td><span className="category-badge">{t.category}</span></td>
+                    <td><span className={`type-badge ${t.type}`}>{t.type}</span></td>
                     <td className={t.type === "income" ? "income-amount" : "expense-amount"}>
                       {t.type === "income" ? "+" : "-"}₹{t.amount.toLocaleString('en-IN')}
                     </td>
